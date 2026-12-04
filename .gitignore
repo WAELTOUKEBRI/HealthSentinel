@@ -50,3 +50,4 @@ cluster_addons
 healthsentinel-frontend/infrastructure/ecs/*.json
 *.zip
 *.tar.gz
+terraform/aws/
