@@ -49,3 +49,4 @@ cluster_addons
 # --- Infrastructure Scripts (Keep scripts, ignore configs) ---
 healthsentinel-frontend/infrastructure/ecs/*.json
 *.zip
+*.tar.gz

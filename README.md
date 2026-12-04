@@ -5,7 +5,6 @@
 [![Version](https://img.shields.io/badge/Version-1.0.0--stable-0EA5E9.svg?style=for-the-badge)](#)
 [![Status](https://img.shields.io/badge/Status-Active%20Development-22C55E.svg?style=for-the-badge)](#)
 [![License](https://img.shields.io/badge/License-MIT-10B981.svg?style=for-the-badge)](#)
-[![HIPAA](https://img.shields.io/badge/Architecture-HIPAA%20Ready-0EA5E9.svg?style=for-the-badge)](#)
 
 [![Cloud](https://img.shields.io/badge/Cloud-AWS%20EKS%20eu--west--3-FF9900.svg?style=for-the-badge&logo=amazonaws)](#)
 [![Orchestration](https://img.shields.io/badge/Orchestration-Kubernetes-326CE5.svg?style=for-the-badge&logo=kubernetes)](#)
@@ -29,7 +28,11 @@
 
 </div>
 
-**An enterprise-grade, cloud-native platform for real-time patient risk monitoring, staff training compliance, and AI-powered clinical decision support — engineered for ICUs, Emergency Wards, and high-acuity healthcare environments.**
+**A cloud-native portfolio platform for real-time patient risk monitoring, staff training compliance, and AI-powered clinical decision support — engineered for ICUs, Emergency Wards, and high-acuity healthcare environments.
+
+> **Portfolio project.** Built to demonstrate cloud, DevOps and DevSecOps skills. Uses **simulated** patient data; not a certified medical product.
+>
+> **Status:** Deployed and tested on AWS (eu-west-3): Terraform (VPC, EKS, RDS, ECR), Jenkins DevSecOps pipeline, ArgoCD GitOps and PLG monitoring. A SageMaker real-time endpoint (scikit-learn, `ml.t2.medium`) was deployed and validated with a test invocation. The infrastructure is not kept running permanently, to control costs.**
 
 [🚀 Quick Start](#-local-development-guide) · [📖 API Docs](#-clinical-api-reference) · [🖼️ Gallery](#️-project-gallery) · [☁️ Deploy](#️-cloud-deployment-guide-production)
 
@@ -76,7 +79,7 @@ Hospitals and clinics face a two-front operational crisis:
 1. **Continuously streams and evaluates patient vital signs** via secure WebSockets (every 0.8 seconds), feeding them into an ML inference engine that predicts deterioration risk using the **NEWS2 clinical protocol**.
 2. **Tracks staff training compliance and certifications**, using ML to recommend targeted training modules based on patient risk profiles and skill gaps.
 3. **Delivers real-time, actionable dashboards** that give charge nurses, ICU directors, and hospital administrators a single pane of glass showing patient acuity, staff readiness, and system health — simultaneously.
-4. **Automates the entire engineering pipeline** with a battle-hardened DevSecOps CI/CD system, ensuring every deployment is security-scanned, quality-gated, and automatically rolled out to a production AWS EKS cluster.
+4. **Automates the entire engineering pipeline** with a DevSecOps CI/CD pipeline, ensuring every deployment is security-scanned, quality-gated, and automatically rolled out to a production AWS EKS cluster.
 
 ### The Impact
 
@@ -85,7 +88,7 @@ Hospitals and clinics face a two-front operational crisis:
 | Stakeholder | Before HealthSentinel | After HealthSentinel |
 |:---|:---|:---|
 | **ICU Nurse** | Manual vitals charting every 2–4 hours | Live 0.8s telemetry stream with automated alarm |
-| **Charge Nurse** | Reactive response to deterioration | Proactive AI alert 2–4 hours before crisis |
+| **Charge Nurse** | Reactive response to deterioration | Automated alert when the risk score crosses a threshold |
 | **Hospital Admin** | Monthly compliance reports | Real-time staff certification dashboard |
 | **Clinical Director** | Siloed data in multiple systems | Unified risk + readiness command center |
 | **DevOps Engineer** | Manual deployments, no security gate | Fully automated 10-stage DevSecOps pipeline |
@@ -143,7 +146,7 @@ A total NEWS2 score of **≥7** triggers an urgent escalation response in the He
 - ML-recommended training modules based on patient risk profiles and staff skill gaps
 - Gamified dashboards: leaderboard, progress bars, and completion notifications
 
-### 🌐 HIPAA-Ready Architecture
+### 🌐 Security by Design
 - NGINX enforces all inbound traffic routing; database ports are never publicly exposed
 - AES-256 encryption at rest and TLS in transit
 - All secrets managed via Jenkins credentials vault (zero hardcoded keys)
@@ -159,7 +162,7 @@ Every `git push` to `main` triggers a Jenkins pipeline that security-scans, qual
 
 ## 🛠️ Technology Stack
 
-HealthSentinel is built on a highly modular, decoupled, and containerized architecture designed for 99.9% uptime and low-latency data processing:
+HealthSentinel is built on a highly modular, decoupled, and containerized architecture designed for low-latency data processing:
 
 ![HealthSentinel Logical System Architecture](./assets/screenshots/HealthSentinel%20Logical%20System%20Architecture.png)
 
@@ -309,7 +312,7 @@ HealthSentinel utilizes **ArgoCD** for continuous deployment and self-healing cl
 
 ## 📊 Observability & Monitoring
 
-Enterprise-grade cluster visibility is achieved through a monitoring stack integrated into the AWS and EKS environments:
+Cluster visibility is achieved through a monitoring stack integrated into the AWS and EKS environments:
 
 - **Prometheus**: Scrapes metrics from `/metrics` endpoints across active pods.
 - **Grafana**: Visualizes cluster health, network bandwidth, traffic rates, and CPU/Memory loads.
@@ -425,7 +428,7 @@ Enterprise-grade cluster visibility is achieved through a monitoring stack integ
    ```
 3. **Configure ArgoCD Application**:
    ```bash
-   kubectl apply -f k8s/argocd-app.yaml
+   argocd app create healthsentinel --repo https://github.com/WAELTOUKEBRI/HealthSentinel.git --path k8s --dest-server https://kubernetes.default.svc --dest-namespace <your-namespace> --sync-policy automated --self-heal
    ```
 4. **Trigger Jenkins Pipeline**:
    Commit your changes to trigger the webhook or run a build manually in the Jenkins console to build, scan, and deploy images to EKS.
