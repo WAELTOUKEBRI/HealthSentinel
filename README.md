@@ -490,7 +490,7 @@ Watch the live client web application, WebSockets telemetry synchronization, ala
 
 ### 🏥 Phase 1: HIPAA/GDPR Alignment & Data Privacy
 - **Business Associate Agreement (BAA)**: Setup production architectures strictly inside AWS accounts bound by a signed AWS BAA.
-- **Least Privilege Access Control:** ✅ IRSA (IAM Roles for Service Accounts) implemented. Next: MFA-enforced IAM policies.
+- **Least Privilege Access Control:** ✅ EKS OIDC provider enabled for IRSA. Next: IAM roles bound to pod service accounts, and MFA-enforced IAM policies.
 - **Data Encryption:** ✅ AWS KMS encryption implemented. Next: enforce KMS-managed keys across all RDS and S3 resources.
 - **Transit Safety**: Enforce TLS 1.3 across all communication nodes and private subnets using VPC Interface Endpoints (PrivateLink).
 
