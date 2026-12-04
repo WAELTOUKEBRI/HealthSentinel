@@ -34,6 +34,7 @@ resource "aws_db_instance" "healthsentinel_db" {
   db_name              = var.db_name
   engine               = "postgres"
   engine_version       = "16"
+  storage_encrypted    = true
   instance_class       = "db.t3.micro"
   username             = "sentinel_admin"
   password             = var.db_password
