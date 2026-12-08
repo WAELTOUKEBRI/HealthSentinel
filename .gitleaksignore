@@ -1,0 +1,3 @@
+# Historical findings: already removed from the code, secret revoked / resource destroyed.
+ca838e95cfc7248b14dc090b57a89f19043ce313:Jenkinsfile:sonar-api-token:80
+98a6b04afa2ee018c6c4009903a4b89d591f7140:terraform/main.tf:hashicorp-tf-password:89

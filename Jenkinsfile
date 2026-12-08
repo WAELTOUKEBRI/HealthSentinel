@@ -31,7 +31,7 @@ pipeline {
                         docker run --rm \
                         -v ${WORKSPACE}:/src \
                         zricethezav/gitleaks:latest detect \
-                        --source /src --no-git --verbose
+                        --source /src --redact --verbose
                         '''
                     }
                 }
@@ -60,12 +60,12 @@ pipeline {
             steps {
                 sh '''
                 docker run --rm -i hadolint/hadolint \
-                hadolint --ignore DL3008 --ignore DL3013 \
-                - < healthsentinel-backend/Dockerfile || true
+                hadolint --failure-threshold error --ignore DL3008 --ignore DL3013 \
+                - < healthsentinel-backend/Dockerfile
 
                 docker run --rm -i hadolint/hadolint \
-                hadolint --ignore DL3008 --ignore DL3016 \
-                - < healthsentinel-frontend/Dockerfile || true
+                hadolint --failure-threshold error --ignore DL3008 --ignore DL3016 \
+                - < healthsentinel-frontend/Dockerfile
                 '''
             }
         }
@@ -110,7 +110,7 @@ pipeline {
                     docker cp . backend-test-exec:/app
 
                     # 4. Execute pytest inside the updated container environment
-                    docker exec -w /app backend-test-exec python3 -m pytest --cov=. --cov-report=xml:/tmp/coverage.xml || true
+                    docker exec -w /app backend-test-exec python3 -m pytest --cov=. --cov-report=xml:/tmp/coverage.xml && TEST_RC=0 || TEST_RC=\$?
 
                     # 5. Extract the coverage report from /tmp back to Jenkins
                     docker cp backend-test-exec:/tmp/coverage.xml . || echo "XML non trouvé"
@@ -128,6 +128,9 @@ pipeline {
                     else
                       echo "❌ ERREUR: coverage.xml non récupéré" && exit 1
                     fi
+
+                    # 8. Fail the stage if the tests failed (after cleanup and coverage export)
+                    exit \$TEST_RC
                     """
                 }
             }
@@ -149,7 +152,7 @@ pipeline {
 
                     # 4. Run the installation and test scripts inside the isolated container
                     docker exec -w /app frontend-test-exec npm install --include=dev
-                    docker exec -w /app frontend-test-exec npm run test:coverage || true
+                    docker exec -w /app frontend-test-exec npm run test:coverage && TEST_RC=0 || TEST_RC=\$?
 
                     # 5. Extract the freshly generated LCOV coverage report back out to Jenkins
                     mkdir -p coverage
@@ -169,6 +172,9 @@ pipeline {
                     else
                       echo "❌ LCOV toujours absent" && exit 1
                     fi
+
+                    # 8. Fail the stage if the tests failed (after cleanup and coverage export)
+                    exit \$TEST_RC
                     """
                 }
             }
@@ -390,8 +396,8 @@ pipeline {
                         sh "./kubectl --kubeconfig=\${KUBECONFIG_PATH} apply -f k8s/ai.yaml -n ${NAMESPACE}"
                         
                         echo "🔄 Verifying rollout status..."
-                        sh "./kubectl --kubeconfig=${KUBECONFIG_PATH} rollout status deployment/healthsentinel-backend -n ${NAMESPACE}"
-                        sh "./kubectl --kubeconfig=${KUBECONFIG_PATH} rollout status deployment/healthsentinel-frontend -n ${NAMESPACE}"
+                        sh "./kubectl --kubeconfig=\${KUBECONFIG_PATH} rollout status deployment/healthsentinel-backend -n ${NAMESPACE}"
+                        sh "./kubectl --kubeconfig=\${KUBECONFIG_PATH} rollout status deployment/healthsentinel-frontend -n ${NAMESPACE}"
                         sh "./kubectl --kubeconfig=\${KUBECONFIG_PATH} rollout status deployment/healthsentinel-ai -n ${NAMESPACE}"
                         
                         echo "✅ Deployment completed successfully!"
