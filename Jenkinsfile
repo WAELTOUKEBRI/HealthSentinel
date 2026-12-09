@@ -10,7 +10,6 @@ pipeline {
         SBOM_DIR = "${WORKSPACE}/sbom"
         SONAR_HOST_URL = "http://hs-sonarqube:9000"
         PASS = credentials('DB_PASSWORD')
-        IMAGE_TAG = "v1.0.${BUILD_NUMBER}"
         NAMESPACE = "healthsentinel-prod"
 
     }
@@ -20,6 +19,12 @@ pipeline {
             steps {
                 deleteDir()
                 checkout scm
+                script {
+                    // Every image carries the commit that produced it: v1.0.<build>-<short sha>
+                    env.GIT_SHORT_SHA = sh(script: 'git rev-parse --short=7 HEAD', returnStdout: true).trim()
+                    env.IMAGE_TAG = "v1.0.${env.BUILD_NUMBER}-${env.GIT_SHORT_SHA}"
+                    echo "Image tag: ${env.IMAGE_TAG}"
+                }
             }
         }
 
@@ -359,8 +364,8 @@ pipeline {
               sh """
               docker tag ${image}:latest ${ecrRegistry}/${image}:latest
               docker push ${ecrRegistry}/${image}:latest
-              docker tag ${image}:latest ${ecrRegistry}/${image}:${IMAGE_TAG}
-              docker push ${ecrRegistry}/${image}:${IMAGE_TAG}
+              docker tag ${image}:latest ${ecrRegistry}/${image}:${env.IMAGE_TAG}
+              docker push ${ecrRegistry}/${image}:${env.IMAGE_TAG}
               """
             }
               echo "🚀 All images successfully published to ECR!"
@@ -373,9 +378,9 @@ pipeline {
                 withCredentials([file(credentialsId: 'eks-kubeconfig', variable: 'KUBECONFIG_PATH')]) {
                     script {
                         echo "⚙️ Injecting unique image tags into manifests..."
-                        sh "sed -i 's|:latest|:${IMAGE_TAG}|g' k8s/backend.yaml"
-                        sh "sed -i 's|:latest|:${IMAGE_TAG}|g' k8s/frontend.yaml"
-                        sh "sed -i 's|:latest|:${IMAGE_TAG}|g' k8s/ai.yaml"
+                        sh "sed -i 's|:latest|:${env.IMAGE_TAG}|g' k8s/backend.yaml"
+                        sh "sed -i 's|:latest|:${env.IMAGE_TAG}|g' k8s/frontend.yaml"
+                        sh "sed -i 's|:latest|:${env.IMAGE_TAG}|g' k8s/ai.yaml"
 
                         echo "🏷️ Aligning manifest namespaces with deployment target..."
                         sh "sed -i 's|namespace: default|namespace: ${NAMESPACE}|g' k8s/backend.yaml"
